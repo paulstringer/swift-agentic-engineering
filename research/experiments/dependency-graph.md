@@ -1,6 +1,6 @@
 # Experiment: dependency graph (import-graph checker)
 
-**Status:** two-pack runs completed (exp-02, exp-03; exp-03 is the clean baseline). Four- and six-pack runs not started.
+**Status:** two-pack runs completed (exp-02, exp-03; exp-03 is the clean baseline), plus the feature-on-existing-code run exp-04 (`brief-depgraph-metrics.md`). Four- and six-pack runs not started.
 
 ## Purpose
 
@@ -43,6 +43,7 @@ The canonical copy is `experiments/brief-import-graph.md` in `swift-agentic-qual
 | exp-01 | two-pack | 2026-10-05 | Failed: the coder agent never started, no code produced | [exp-01-two-pack](../findings/exp-01-two-pack.md) |
 | exp-02 | two-pack | 2026-10-06 | Completed: all six criteria met, 9 tests, with three manual agent starts | [exp-02-two-pack](../findings/exp-02-two-pack.md) |
 | exp-03 | two-pack | 2026-10-08 | Completed: all six criteria met, 14 tests, no operator actions, brief to done in 2 min 58 s, $0.95 | [exp-03-two-pack](../findings/exp-03-two-pack.md) |
+| exp-04 | two-pack | 2026-10-08 | Completed (metrics brief, starts from `baseline/depgraph-exp03`): all 8 criteria met, 22 tests, original tests unedited, task window 2 min 23 s, $0.81 result-producing / $1.65 all sessions. Long-path launch failed once; short symlink path worked | [exp-04-two-pack](../findings/exp-04-two-pack.md) |
 
 ## What we have learned so far
 
@@ -61,4 +62,5 @@ The canonical copy is `experiments/brief-import-graph.md` in `swift-agentic-qual
 2. Run the same brief under the four-pack and six-pack, with Swift-capable gates wired in.
 3. Compare across conditions on the same measures: criteria met, handoffs, interventions, productive time, and whether gate feedback changed what the agents did.
 4. ~~Resolve the launcher fault~~ Done: minimal `ZDOTDIR` launch (see above). Re-check on every run with the liveness check.
-5. Run the feature-on-existing-code brief (`brief-depgraph-metrics.md`) from tag `baseline/depgraph-exp03`.
+5. ~~Run the feature-on-existing-code brief~~ Done under the two-pack (exp-04). Still to run under the four- and six-pack.
+6. Launch-line truncation recurred in exp-04 on the long repo path. Standardise on a short symlink path (`/tmp/saqe`) and record whether it holds.
