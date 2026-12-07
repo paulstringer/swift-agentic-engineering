@@ -23,6 +23,13 @@ Arm C gives the agent gate tools with thresholds. If the same tools also score t
    - It is a small, generic tool: it takes the built executable and an **expectations file** (the exact commands and outputs from the brief's criteria, as data) and reports pass or fail per criterion. One checker per brief.
    - It lives **outside every repo the experimental agent works in**, and is never on an experiment branch. Because the agent runs with permissions off, it could in principle read it, so check the transcript for any read of its path and record the result.
 
+## Where the tools live (decided 2026-12-07)
+
+- Arm C's agent builds the tools on its experiment branch. Nothing else is built there for scoring.
+- `swift-ub-mode` holds the **clean, production-ready copy**. Code reaches it only by **promotion**: the user approves a result, and it is copied in verbatim. The operator does not edit it on the way (that would be hand-written product code). A change needed after review goes back to an agent.
+- Each promotion is one commit in `swift-ub-mode`, recording the source branch and commit. That `swift-ub-mode` commit hash is the **pinned scoring build** used for every arm and recorded in every findings note.
+- Until a promotion exists, arms A and B cannot be scored on complexity, duplication or mutation.
+
 ## Rules for a metric
 
 1. **Deterministic.** Same source tree and same test suite give the same value on every run, on any machine with the same toolchain. No LLM judgement, no unseeded sampling, no wall-clock dependence.
@@ -140,5 +147,4 @@ Arm A and B scoring waits until steps 2 to 4 exist. Until then A and B are score
 ## Open questions
 - Which coverage source: SwiftPM's coverage JSON path (`swift test --show-codecov-path`) or `llvm-cov export` from the toolchain? Both are toolchain-provided.
 - Per-function CRAP needs a stable function identity across commits (file + qualified name?) for the delta metrics.
-- Where the measurement tools live and how they are pinned, given arm C's agent builds them (a separate tool-building run, or a fixed copy used only for scoring?).
 - JSON schema as a checked-in file, so agents and tests can validate against it.
