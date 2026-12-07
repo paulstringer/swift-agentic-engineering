@@ -116,3 +116,8 @@ not yet been read, so their CLI and output formats are unknown.
   (it can, and it is the first run to do).
 - exp-01 to exp-04 compared packs on briefs that suit one agent. Whether that
   weakens their value as baselines is open.
+
+## Amendment 2026-12-07
+
+- **Decision 4 narrowed.** Existing Swift mutation tools are no longer evaluated as candidates. The gate and measurement tools use Apple first-party dependencies only (toolchain, `apple/swift-syntax`, `apple/swift-argument-parser` and other `apple/*` packages), with no third-party packages and no commercial or hosted analysers. See `research/experiments/metrics-spec.md`, "Dependency rule".
+- **Scoring is separate from treatment.** Arms A and B are scored after the arm C tools exist, with the same pinned build as arm C. See the metrics spec, "Measurement is separate from treatment".

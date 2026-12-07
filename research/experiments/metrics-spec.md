@@ -1,10 +1,22 @@
 # Metrics spec: deterministic quality metrics
 
-**Status:** draft, 2026-10-07. Nothing here is implemented. The tools are built by SwarmForge against briefs, never by hand.
+**Status:** draft, rewritten 2026-12-07 for the single-agent arms (ADR 0001). Originally written 2026-10-07 for the swarm packs. Nothing here is implemented. The tools are built by the experimental agent against briefs, never by hand.
 
 ## Purpose
 
-Give every experiment run the same set of numbers, so quality conditions (two-, four-, six-pack) can be compared on evidence. These are the numbers the quality tools emit, plus the per-run measurements around them (see [benchmarks-first-runs](../findings/benchmarks-first-runs.md)).
+Give every experiment run the same set of numbers, so verification arms (A tests only, B + `ub-mode` skill, C + skill + gate tools, D + architecture check) can be compared on evidence. These are the numbers the measurement tools emit, plus the per-run measurements around them (see [benchmarks-first-runs](../findings/benchmarks-first-runs.md)).
+
+## Dependency rule
+
+The measurement tools use **Apple first-party dependencies only**: the Swift toolchain (including `swift test`, its code-coverage output and the LLVM coverage tools it ships), `apple/swift-syntax`, `apple/swift-argument-parser`, and other `apple/*` packages if needed. No third-party Swift packages (SwiftLint, Periphery, Muter and so on), and no commercial or hosted analysers. Reasons: runs stay reproducible from the toolchain alone, and the tools are small enough for the agent to build and for a reader to audit.
+
+## Measurement is separate from treatment
+
+Arm C gives the agent gate tools with thresholds. If the same tools also score the result, the score partly measures "did the agent satisfy the gate", not "is the code good" (the gate becomes the target). So:
+
+1. **One pinned build of the measurement tools scores every arm**, after the run, run by the operator. Arms A and B are scored after the arm C tools exist, using that same build. Record the tool commit hash in every findings note.
+2. **Report gate-targeted and untargeted metrics separately.** For arm C, a metric the agent's gate enforced (for example CRAP under 10) is a compliance figure. Metrics the gate did not target, and the held-out checks below, are the independent evidence.
+3. **Held-out checks the agent never sees**, where the brief allows: acceptance criteria run as a separate check on the result commit, and the original tests unmodified (diff against the baseline commit).
 
 ## Rules for a metric
 
@@ -34,7 +46,9 @@ Give every experiment run the same set of numbers, so quality conditions (two-, 
 
 ## Metrics by tool
 
-### dependency-checker-swift (first, in progress)
+Tool names below are working names for the four capabilities, not products. The `ub-mode` tools (`crapper`, `dryer`, `mutator`) are reference points for the agent to read, not dependencies.
+
+### Dependency checker (first)
 
 | Metric | Unit | Definition |
 |---|---|---|
@@ -46,11 +60,11 @@ Give every experiment run the same set of numbers, so quality conditions (two-, 
 | `ce` | per component | efferent coupling: components this one depends on |
 | `instability` | per component, 0–1 | `ce / (ca + ce)`; `null` if both are 0 |
 | `max_depth` | count | longest path after collapsing cycles |
-| `rule_violations` | count | edges breaking an allowed/forbidden rule (needs a rules file; later) |
+| `rule_violations` | count | edges breaking an allowed/forbidden rule (needs a rules file; later, arm D) |
 
 Only import-level dependencies count until type-reference analysis exists. Imports of modules that are not components (Foundation, SwiftUI) are excluded from the graph and counted as `external_imports`.
 
-### dry4swift (duplication)
+### Duplication
 
 | Metric | Unit | Definition |
 |---|---|---|
@@ -61,7 +75,7 @@ Only import-level dependencies count until type-reference analysis exists. Impor
 
 Structural match on SwiftSyntax token streams with identifiers and literals normalised. `min_tokens` is a parameter and part of the output.
 
-### crap4swift (complexity and coverage)
+### Complexity and coverage (CRAP)
 
 | Metric | Unit | Definition |
 |---|---|---|
@@ -69,10 +83,10 @@ Structural match on SwiftSyntax token streams with identifiers and literals norm
 | `coverage` | per function, 0–1 | line coverage from `swift test --enable-code-coverage`; `null` if not run |
 | `crap` | per function | `complexity² × (1 − coverage)³ + complexity`; `null` without coverage |
 | `max_crap` | number | worst function |
-| `over_threshold` | count | functions above the threshold (default 10, per the cleaner role prompt) |
+| `over_threshold` | count | functions above the threshold (default 10, the `ub-mode` figure) |
 | `function_length`, `nesting_depth` | per function | cheap syntax-tree add-ons |
 
-### mutate4swift (mutation)
+### Mutation
 
 | Metric | Unit | Definition |
 |---|---|---|
@@ -81,40 +95,46 @@ Structural match on SwiftSyntax token streams with identifiers and literals norm
 | `mutation_score` | 0–1 | `killed / (mutants − excluded − timed_out)`, with `timed_out` reported separately |
 | `survivors` | list | file, line, operator, for each survivor |
 
-Determinism conditions: fixed mutation operator order, no random sampling (or a fixed seed recorded in the report), a fixed per-mutant timeout. Timeouts are the main source of drift, which is why they are excluded from the score and listed on their own. Existing Swift mutation tools are evaluated first (Project.md §177).
+Determinism conditions: fixed mutation operator order, no random sampling (or a fixed seed recorded in the report), a fixed per-mutant timeout. Timeouts are the main source of drift, which is why they are excluded from the score and listed on their own. Built on SwiftSyntax; no third-party mutation tool (see the dependency rule).
 
 ### Code and tests (no new tool)
 
-`source_lines`, `test_lines`, `test_count`, `assertion_count`, `build_warnings`, `files`. From `git ls-files`, `wc` and `swift test`.
+`source_lines`, `test_lines`, `test_count`, `assertion_count`, `build_warnings`, `files`. From `git ls-files`, `wc` and `swift test`. These can be computed for every arm today.
 
 ## Per-run metrics
 
-Computed by running the tools at each commit the swarm makes, so the output shows what each role changed.
+Computed by running the pinned measurement tools at each commit the agent makes, after the run, so the output shows how quality moved during it.
 
 | Metric | Definition |
 |---|---|
-| `delta_per_handoff` | each tool metric at the coder commit vs the following cleaner commit |
-| `gate_history` | per commit, which gates passed |
-| `iterations_to_green` | handoffs between a gate failing and next passing |
+| `delta_per_commit` | each tool metric at consecutive commits |
+| `gate_history` | per commit, which gates passed (arms C and D; for A and B, which would have passed) |
+| `iterations_to_green` | commits between a gate failing and next passing |
 | `regressions` | any metric that got worse between consecutive commits |
-| `gate_coverage` | which of the four disciplines ran at all in the run (exp-02: 0 of 4) |
+| `gate_coverage` | which of the four disciplines (architecture, duplication, complexity, mutation) the agent ran at all |
 | final-state scores | every metric above on the result commit |
 
-Alongside these, the session benchmarks (cost, tokens, model, agent-active time) from `experiments/setup.md`. Those are measurements, not deterministic metrics, and are reported with n.
+Behavioural checks from the transcript and git history (ADR 0001, decision 7): failing test committed first, dead code deleted, log matches actions (arms B and up), "attack the premise" followed after repeated failures at one gate. These are checked by reading, and each is reported yes, no or not applicable, with the evidence.
+
+Alongside these, the session benchmarks (cost, tokens, model, agent-active time) from `experiments/setup.md`. Those are measurements, not deterministic quality metrics, and are reported with n.
 
 ## Not metrics
 - LLM review scores.
 - Agent time, tokens or cost as a quality claim.
 - Anything from a test suite with timing-dependent tests.
+- Third-party or hosted analyser scores (for example SonarQube).
 
 ## Build order
-1. Dependency: cycles, Ca/Ce/instability, depth. Almost free from the existing graph. Brief: `experiments/brief-depgraph-metrics.md` in `swift-agentic-quality-engineering`.
+1. Dependency: cycles, Ca/Ce/instability, depth. The workload brief `experiments/brief-depgraph-metrics.md` in `swift-agentic-quality-engineering` builds this extension; exp-04 produced a version under the swarm.
 2. CRAP.
 3. Duplication.
 4. Mutation.
 
+Arm A and B scoring waits until steps 2 to 4 exist. Until then A and B are scored on the dependency metrics and the "Code and tests" row only.
+
 ## Open questions
-- Which Swift coverage source: `llvm-cov` JSON export or the SwiftPM coverage output?
+- Which coverage source: SwiftPM's coverage JSON path (`swift test --show-codecov-path`) or `llvm-cov export` from the toolchain? Both are toolchain-provided.
 - Per-function CRAP needs a stable function identity across commits (file + qualified name?) for the delta metrics.
-- Whether to adopt an existing mutation tool or build `mutate4swift`.
+- Where the measurement tools live and how they are pinned, given arm C's agent builds them (a separate tool-building run, or a fixed copy used only for scoring?).
 - JSON schema as a checked-in file, so agents and tests can validate against it.
+- Whether a held-out acceptance check is allowed under the no-hand-written-code rule when the operator writes it. The brief's criteria could instead be run as a separate agent-built check.
