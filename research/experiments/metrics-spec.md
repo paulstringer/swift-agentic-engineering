@@ -16,7 +16,12 @@ Arm C gives the agent gate tools with thresholds. If the same tools also score t
 
 1. **One pinned build of the measurement tools scores every arm**, after the run, run by the operator. Arms A and B are scored after the arm C tools exist, using that same build. Record the tool commit hash in every findings note.
 2. **Report gate-targeted and untargeted metrics separately.** For arm C, a metric the agent's gate enforced (for example CRAP under 10) is a compliance figure. Metrics the gate did not target, and the held-out checks below, are the independent evidence.
-3. **Held-out checks the agent never sees**, where the brief allows: acceptance criteria run as a separate check on the result commit, and the original tests unmodified (diff against the baseline commit).
+3. **Held-out acceptance checks the agent never sees.** The agent may write whatever tests fit its own code; that is allowed and is not what is being measured. Separately, the brief's concrete criteria are checked after the run on the result commit, with a checker the agent has not seen. Also check the original tests unmodified (diff against the baseline commit).
+
+   How the held-out check is made (decided 2026-12-07):
+   - A **separate agent** writes it, given the brief only and never the solution or the agent's tests. The operator does not write it.
+   - It is a small, generic tool: it takes the built executable and an **expectations file** (the exact commands and outputs from the brief's criteria, as data) and reports pass or fail per criterion. One checker per brief.
+   - It lives **outside every repo the experimental agent works in**, and is never on an experiment branch. Because the agent runs with permissions off, it could in principle read it, so check the transcript for any read of its path and record the result.
 
 ## Rules for a metric
 
@@ -137,4 +142,3 @@ Arm A and B scoring waits until steps 2 to 4 exist. Until then A and B are score
 - Per-function CRAP needs a stable function identity across commits (file + qualified name?) for the delta metrics.
 - Where the measurement tools live and how they are pinned, given arm C's agent builds them (a separate tool-building run, or a fixed copy used only for scoring?).
 - JSON schema as a checked-in file, so agents and tests can validate against it.
-- Whether a held-out acceptance check is allowed under the no-hand-written-code rule when the operator writes it. The brief's criteria could instead be run as a separate agent-built check.
