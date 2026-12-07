@@ -137,14 +137,18 @@ Alongside these, the session benchmarks (cost, tokens, model, agent-active time)
 - Third-party or hosted analyser scores (for example SonarQube).
 
 ## Build order
-1. Dependency: cycles, Ca/Ce/instability, depth. The workload brief `experiments/brief-depgraph-metrics.md` in `swift-agentic-quality-engineering` builds this extension; exp-04 produced a version under the swarm.
-2. CRAP.
-3. Duplication.
-4. Mutation.
 
-Arm A and B scoring waits until steps 2 to 4 exist. Until then A and B are scored on the dependency metrics and the "Code and tests" row only.
+Matches the arms (ADR 0001). Arms A and B need no tool before they run. Arm C needs steps 1 to 3, arm D adds step 4.
+
+1. **Complexity and coverage (CRAP).** First, because the others lean on it: coverage plumbing (`swift test --enable-code-coverage`) and a stable function name and identity.
+2. **Duplication.** Independent of the others (syntax tree only); can be built at any point.
+3. **Mutation.** After step 1. In the reference `ub-mode` tools, `mutator` skips sites the coverage report does not hit, and takes its function names and namespaces from `crapper` (it needs `../crapper` checked out beside it). The Swift version should share that identity and coverage code, not duplicate it.
+4. **Dependency checker** (arm D). The extension already exists as the exp-03 baseline and exp-04 result; the metrics brief `experiments/brief-depgraph-metrics.md` in `swift-agentic-quality-engineering` is the workload that adds Ca, Ce and instability.
+
+Each tool is its own agent-built run and its own promotion to `swift-ub-mode`. Arm A and B scoring waits until steps 1 to 3 are promoted. Until then A and B are scored on the dependency metrics and the "Code and tests" row only.
 
 ## Open questions
 - Which coverage source: SwiftPM's coverage JSON path (`swift test --show-codecov-path`) or `llvm-cov export` from the toolchain? Both are toolchain-provided.
-- Per-function CRAP needs a stable function identity across commits (file + qualified name?) for the delta metrics.
+- Per-function CRAP needs a stable function identity across commits (file + qualified name?) for the delta metrics. The reference `crapper` has none: a rename or move is a new entry.
+- Reference gate semantics to decide on: `crapper --threshold N` exits 2 when the worst score is higher; `mutator` exits 3 when a mutant survives and 2 when the baseline tests fail; `dryer` reports pairs above a similarity threshold (default 0.82) and exits 0.
 - JSON schema as a checked-in file, so agents and tests can validate against it.
