@@ -121,3 +121,14 @@ not yet been read, so their CLI and output formats are unknown.
 
 - **Decision 4 narrowed.** Existing Swift mutation tools are no longer evaluated as candidates. The gate and measurement tools use Apple first-party dependencies only (toolchain, `apple/swift-syntax`, `apple/swift-argument-parser` and other `apple/*` packages), with no third-party packages and no commercial or hosted analysers. See `research/experiments/metrics-spec.md`, "Dependency rule".
 - **Scoring is separate from treatment.** Arms A and B are scored after the arm C tools exist, with the same pinned build as arm C. See the metrics spec, "Measurement is separate from treatment".
+
+## Clarification 2026-12-08: why the dependency check is arm D, not a step of arm C
+
+The decision above lists the architecture check as arm D without stating why it is not part of arm C. The reasons below are inferred from how the arms are built, not recorded at the time of the decision.
+
+1. **Arms are cumulative, so each step isolates one treatment.** D adds the architecture check on top of C. Folding it into C would mix three code-level gates and one structural gate, so a C result could not be attributed to any one of them. Keeping D separate allows a C-against-D comparison of what the architecture check adds.
+2. **B against C stays clean.** That comparison separates discipline in prose from enforcement by a failing gate, and is the main result sought. C therefore holds only the code-level gates (complexity/coverage, duplication, mutation).
+3. **The check is a different kind of feedback.** The C gates judge local code quality. A dependency-direction check judges structure across modules, and only informs a brief that has enough layering to violate.
+4. **Readiness differs.** The dependency-graph prototype is still an investigation (Project.md, Task 5). Putting it in C would block arm C on the tool furthest from ready. As arm D it can follow without delaying B against C.
+
+**Trade-off:** treating the dependency check as part of C would lose the C-against-D comparison.
