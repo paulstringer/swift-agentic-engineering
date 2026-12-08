@@ -58,3 +58,10 @@ Baseline `138877c` printed edges and cycles only, no ca/ce/instability. On the r
 
 ## Closing
 Swarm stopped by the operator; benchmarks captured above before teardown. `teardown.sh` is the last step; the branch `exp-04-two-pack` is not pushed.
+
+## Dashboard data
+Read by `dashboard/dashgen.py`. Unmeasured values are `null`.
+
+```dashboard
+{"run": "exp-04", "date": "2026-10-08", "brief": "Depgraph metrics", "environment": "swarm-two-pack", "arm": null, "outcome": "Completed, launch redone by hand", "criteria_met": 8, "criteria_total": 8, "tests": 22, "cost_result_usd": 0.81, "cost_all_usd": 1.65, "agent_min": 3.4, "gates_ran": 0}
+```

@@ -36,3 +36,10 @@ No. The quality feedback loop was never exercised: the cleaner received no work 
 - Add a liveness check to the run procedure: a `claude` process per role, and tool activity or a first commit from the coder within a few minutes of the brief.
 - Find out why the managed `blockReadsOutsideWorkingDirectories` setting overrides the flag, and whether to disable it for experiment runs.
 - Re-run as exp-02-two-pack with the same unchanged brief and prompt.
+
+## Dashboard data
+Read by `dashboard/dashgen.py`. Unmeasured values are `null`.
+
+```dashboard
+{"run": "exp-01", "date": "2026-10-05", "brief": "Import graph", "environment": "swarm-two-pack", "arm": null, "outcome": "Aborted, no code", "criteria_met": 0, "criteria_total": 6, "tests": 0, "cost_result_usd": null, "cost_all_usd": 0.34, "agent_min": null, "gates_ran": 0}
+```

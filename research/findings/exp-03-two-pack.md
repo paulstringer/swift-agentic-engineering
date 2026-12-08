@@ -64,3 +64,10 @@ Weakly, and in the same way as exp-02. The only quality feedback that influenced
 - Decide the Swift gate set (architecture rules, duplication, complexity and coverage, mutation) before the four-pack.
 - Find out why the cleaner → coder handoff is queued twice.
 - Check whether the `.gitignore` regression is typical for the coder, or particular to this run.
+
+## Dashboard data
+Read by `dashboard/dashgen.py`. Unmeasured values are `null`.
+
+```dashboard
+{"run": "exp-03", "date": "2026-10-08", "brief": "Import graph", "environment": "swarm-two-pack", "arm": null, "outcome": "Clean run", "criteria_met": 6, "criteria_total": 6, "tests": 14, "cost_result_usd": 0.955, "cost_all_usd": 0.955, "agent_min": 3.0, "gates_ran": 0}
+```

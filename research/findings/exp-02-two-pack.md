@@ -46,3 +46,10 @@ Only weakly. The cleaner made one structural refactor: it split `DepGraph.swift`
 - Capture the cleaner transcript for what `swarm_tool.sh require crap4clj` returned, and whether it chose not to run any gates for that reason.
 - Check whether the cleaner changed behaviour in its refactor. Only the existing 9 tests cover it.
 - Decide the Swift gate set (architecture rules, duplication, complexity, mutation) before the four-pack.
+
+## Dashboard data
+Read by `dashboard/dashgen.py`. Unmeasured values are `null`.
+
+```dashboard
+{"run": "exp-02", "date": "2026-10-06", "brief": "Import graph", "environment": "swarm-two-pack", "arm": null, "outcome": "Completed with operator help", "criteria_met": 6, "criteria_total": 6, "tests": 9, "cost_result_usd": 0.67, "cost_all_usd": 1.03, "agent_min": 4.2, "gates_ran": 0}
+```
