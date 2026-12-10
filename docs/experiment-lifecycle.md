@@ -110,6 +110,10 @@ python3 scripts/promote.py <folder> --branch exp-NN-arm-X --path <tool folder in
 
 The script stops without changing anything if the branch or path is missing, `swift-ub-mode` has uncommitted changes, a tag points at a different commit, or the copy would be identical. Otherwise it copies from the branch's committed state, makes one commit touching only that folder with the `Promoted-From: <branch>@<commit>` trailer that `dashgen` reads, runs `dashgen`, and prints the new `swift-ub-mode` commit. That hash is the pinned scoring build to record in the findings notes. The tests are `scripts/test_promote.py`.
 
+**Build rule:** a tool is built inside one named folder on its branch (`<folder>/` matching its `swift-ub-mode` folder in `state.json`, e.g. `depgraph/`), as a self-contained package with its own manifest, sources, tests and fixtures. Tool briefs must say so. `promote.py --path` takes that folder, so promotion needs no restructuring.
+
+Otherwise, if the tool is not in a single folder of its branch (as with the exp-03 `depgraph`, built at the repo root), restructure it first with a plain headless agent run (`claude -p`, same config dir and flag as experiments). This is tool prep, not an experiment: no brief, arm or findings note.
+
 Not covered: a tool with no `swift-ub-mode` folder yet is created by the script, but the folder must be listed in `state.json`.
 
 ## Gaps still open
